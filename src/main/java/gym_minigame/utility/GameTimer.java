@@ -6,40 +6,41 @@ import javafx.scene.text.Text;
 import javafx.util.Duration;
 
 public class GameTimer {
-    private final Timeline timeline;
-    private int secondsLeft;
-    private final Text timerDisplay; // ตัวหนังสือที่จะให้ไปอัปเดตบนหน้าจอ
-    private final Runnable onTimeUp;   // คำสั่งที่จะให้ทำงานตอนเวลาหมด
 
-    public GameTimer(int initialSeconds, Text timerDisplay, Runnable onTimeUp) {
-        this.secondsLeft = initialSeconds;
-        this.timerDisplay = timerDisplay;
-        this.onTimeUp = onTimeUp;
+    private int time;
+    private final Text timerText;
+    private final Runnable onFinish;
+    private Timeline timeline;
 
-        // ตั้งค่า Timeline ให้ทำงานทุกๆ 1 วินาที
-        this.timeline = new Timeline(new KeyFrame(Duration.seconds(1), e -> tick()));
-        this.timeline.setCycleCount(Timeline.INDEFINITE);
-
-        updateDisplay();
+    public GameTimer(int seconds, Text timerText, Runnable onFinish) {
+        this.time = seconds;
+        this.timerText = timerText;
+        this.onFinish = onFinish;
+        updateText();
     }
 
-    private void tick() {
-        if (secondsLeft > 0) {
-            secondsLeft--;
-            updateDisplay();
-        } else {
-            stop();
-            if (onTimeUp != null) onTimeUp.run(); // เรียกใช้คำสั่งจบเกม
+    public void start() {
+        timeline = new Timeline(
+                new KeyFrame(Duration.seconds(1), e -> {
+                    time--;
+                    updateText();
+                    if (time <= 0) {
+                        timeline.stop();
+                        onFinish.run();
+                    }
+                })
+        );
+        timeline.setCycleCount(Timeline.INDEFINITE);
+        timeline.play();
+    }
+
+    public void stop() {
+        if (timeline != null) {
+            timeline.stop();
         }
     }
 
-    private void updateDisplay() {
-        if (timerDisplay != null) {
-            timerDisplay.setText("Time: " + secondsLeft);
-        }
+    private void updateText() {
+        timerText.setText("Time: " + time);
     }
-
-    public void start() { timeline.play(); }
-    public void stop() { timeline.stop(); }
-    public int getSecondsLeft() { return secondsLeft; }
 }

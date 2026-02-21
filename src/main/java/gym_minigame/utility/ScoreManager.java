@@ -12,13 +12,15 @@ public class ScoreManager {
         updateText();
     }
 
-    public void addScore(int amount) {
-        score += amount;
+    public void addScore(int baseAmount, double multiplier) {
+        int finalAmount = (int) (baseAmount * multiplier);
+        score += finalAmount;
         updateText();
     }
 
     public void subtractScore(int amount) {
-        score = Math.max(0, score - amount);
+        score -= amount;
+        if (score < 0) score = 0;
         updateText();
     }
 
@@ -27,6 +29,6 @@ public class ScoreManager {
     }
 
     private void updateText() {
-        scoreText.setText("Score: " + score);
+        scoreText.setText("Score : " + score);
     }
 }

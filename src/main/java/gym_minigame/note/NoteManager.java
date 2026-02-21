@@ -1,58 +1,82 @@
 package gym_minigame.note;
 
 import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
 import javafx.scene.layout.Pane;
 
 import java.util.ArrayList;
-import java.util.Iterator;
 import java.util.List;
-import java.util.Optional;
 
 public class NoteManager {
 
     private final Pane root;
-    private final List<Note> notes = new ArrayList<>();
     private final int height;
+    private final List<ImageView> notes = new ArrayList<>();
 
     public NoteManager(Pane root, int height) {
         this.root = root;
         this.height = height;
     }
 
-    public void spawnNote(int lane, Image img, int size, int startX) {
-        Note n = new Note(lane, img, size, startX);
-        notes.add(n);
-        root.getChildren().add(n);
+    public void spawnNote(int lane, Image img, int noteSize, int startX) {
+
+        ImageView note = new ImageView(img);
+        note.setFitWidth(noteSize);
+        note.setFitHeight(noteSize);
+        note.setPreserveRatio(true);
+
+        note.setX(startX + lane * noteSize);
+        note.setY(-noteSize);
+        note.setUserData(lane);
+
+        notes.add(note);
+        root.getChildren().add(note);
     }
 
-    public int updateNotes(int speed) {
+    public int updateNotes(double speed) {
+
+        List<ImageView> toRemove = new ArrayList<>();
         int penalty = 0;
 
-        Iterator<Note> it = notes.iterator();
-        while (it.hasNext()) {
-            Note n = it.next();
-            n.setY(n.getY() + speed);
+        for (ImageView note : notes) {
+            note.setY(note.getY() + speed);
 
-            if (n.getY() > height) {
-                root.getChildren().remove(n);
-                it.remove();
+            if (note.getY() > height) {
+                toRemove.add(note);
                 penalty += 30;
             }
         }
+
+        notes.removeAll(toRemove);
+        root.getChildren().removeAll(toRemove);
+
         return penalty;
     }
 
-    public boolean checkHit(int lane, int size, double judgmentY) {
-        Optional<Note> hitNote = notes.stream()
-                .filter(n -> n.getLane() == lane)
-                .filter(n -> Math.abs((n.getY() + size) - judgmentY) < 70)
-                .findFirst();
+    public boolean checkHit(int lane, int noteSize, double judgmentY) {
 
-        hitNote.ifPresent(n -> {
-            root.getChildren().remove(n);
-            notes.remove(n);
-        });
+        ImageView hitNote = null;
 
-        return hitNote.isPresent();
+        for (ImageView note : notes) {
+            int noteLane = (int) note.getUserData();
+
+            if (noteLane == lane) {
+                double noteBottom = note.getY() + noteSize;
+                double distance = Math.abs(noteBottom - judgmentY);
+
+                if (distance < 70) {
+                    hitNote = note;
+                    break;
+                }
+            }
+        }
+
+        if (hitNote != null) {
+            root.getChildren().remove(hitNote);
+            notes.remove(hitNote);
+            return true;
+        }
+
+        return false;
     }
 }

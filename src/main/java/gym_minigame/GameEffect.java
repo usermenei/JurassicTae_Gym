@@ -8,48 +8,54 @@ import javafx.util.Duration;
 
 public class GameEffect {
 
-    private final Image image;
-    private final double width;
+    private final Image effectImage;
+    private final double size;
     private final double durationSeconds;
 
-    public GameEffect(String path, double width, double durationSeconds) {
-        this.image = new Image(
-                getClass().getResource(path).toExternalForm()
-        );
-        this.width = width;
+    public GameEffect(String resourcePath, double size, double durationSeconds) {
+        this.size = size;
         this.durationSeconds = durationSeconds;
+
+        this.effectImage = new Image(
+                getClass().getResourceAsStream(resourcePath)
+        );
     }
-    public void play(Pane root,
-                     double sceneWidth,
-                     double sceneHeight,
-                     double laneStart,
-                     double laneWidth) {
 
-        ImageView view = new ImageView(image);
-        view.setFitWidth(width);
-        view.setPreserveRatio(true);
+    public void playRandomNoLane(
+            Pane root,
+            double sceneWidth,
+            double sceneHeight,
+            double laneStartX,
+            double laneWidth
+    ) {
 
-        double laneEnd = laneStart + laneWidth;
+        ImageView effectView = new ImageView(effectImage);
+        effectView.setFitWidth(size);
+        effectView.setPreserveRatio(true);
 
-        double x;
-        double y;
+        double laneLeft = laneStartX;
+        double laneRight = laneStartX + laneWidth;
 
-        // Random position NOT inside lane
+        double randomX;
+
         do {
-            x = Math.random() * (sceneWidth - width);
-        } while (x >= laneStart && x <= laneEnd);
+            randomX = Math.random() * (sceneWidth - size);
+        }
+        while (randomX > laneLeft - size && randomX < laneRight);
 
-        y = Math.random() * (sceneHeight - width);
+        double randomY = Math.random() * (sceneHeight - size);
 
-        view.setLayoutX(x);
-        view.setLayoutY(y);
+        effectView.setLayoutX(randomX);
+        effectView.setLayoutY(randomY);
 
-        root.getChildren().add(view);
+        root.getChildren().add(effectView);
 
-        PauseTransition delay =
-                new PauseTransition(Duration.seconds(durationSeconds));
+        javafx.animation.PauseTransition delay =
+                new javafx.animation.PauseTransition(
+                        javafx.util.Duration.seconds(3)
+                );
 
-        delay.setOnFinished(e -> root.getChildren().remove(view));
+        delay.setOnFinished(e -> root.getChildren().remove(effectView));
         delay.play();
     }
 }
